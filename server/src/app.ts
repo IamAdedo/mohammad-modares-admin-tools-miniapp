@@ -1163,7 +1163,20 @@ export function createApp(
         return;
       }
       const stats = await runDueJobs(store, api);
-      res.json({ ok: true, ...stats });
+      // cron-job.org disables jobs whose response is too big (it did on
+      // 14 Dec 2026 after 26 failures), and stats.errors can carry long
+      // provider messages. Keep the wire response tiny; log detail here.
+      if (stats.errors.length > 0) {
+        console.error(
+          '[admin-tools] cron errors:',
+          stats.errors.map((e) => e.slice(0, 200)).join(' | '),
+        );
+      }
+      res.json({
+        ok: true,
+        processed: stats.processed,
+        errors: stats.errors.length,
+      });
     }),
   );
 

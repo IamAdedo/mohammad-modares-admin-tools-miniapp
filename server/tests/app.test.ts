@@ -301,6 +301,9 @@ describe('HTTP API', () => {
     });
     expect(withSecret.status).toBe(200);
     expect(withSecret.body.ok).toBe(true);
+    // Response must stay tiny for cron-job.org (no error strings on wire).
+    expect(typeof withSecret.body.errors).toBe('number');
+    expect(JSON.stringify(withSecret.body).length).toBeLessThan(100);
   });
 
   it('cron endpoint is disabled (404) when no secret is configured', async () => {
